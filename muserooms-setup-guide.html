@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Echo Show 5（第1世代）MuseRooms 導入手順書</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f1f3f6;
+      --text: #18202c;
+      --text-muted: #586475;
+      --border: #dfe4ec;
+      --accent: #0f766e;
+      --accent-hover: #0d625c;
+      --accent-soft: #e6f4f2;
+      --warn-bg: #fff8eb;
+      --warn-border: #f5c97a;
+      --warn-text: #7c4a03;
+      --danger-bg: #fef2f2;
+      --danger-border: #f6bcbc;
+      --danger-text: #8f1d1d;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --info-text: #1e40af;
+      --code-bg: #151b26;
+      --code-header: #1e2636;
+      --code-text: #e6edf7;
+      --code-muted: #93a1b8;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 84px;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Sticky Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .os-switcher {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .os-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .os-btn:hover {
+      color: var(--text);
+    }
+
+    .os-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+    }
+
+    .progress-bar {
+      width: 68px;
+      height: 6px;
+      background: #dce2ea;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .reset-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      border-color: #cbd5e1;
+      color: var(--text);
+    }
+
+    /* Layout */
+    .layout {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: 84px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .toc-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0 0 10px 8px;
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 7px;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .toc-link:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .toc-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .toc-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .toc-link.active .toc-num {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .sidebar-meta {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding-left: 8px;
+      padding-right: 4px;
+    }
+
+    .sidebar-meta div {
+      margin-bottom: 4px;
+    }
+
+    /* Main Content */
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 28px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 26px;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      font-size: 14.5px;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .spec-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .spec-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .spec-val {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-top: 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 13.5px;
+      border: 1px solid;
+      margin: 14px 0;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .callout.danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .callout.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .callout.info {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info-text);
+    }
+
+    .callout p {
+      margin: 0;
+    }
+
+    .callout ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    /* Phase Card */
+    .phase {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .phase-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .phase-kicker {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .phase h2 {
+      margin: 2px 0 0;
+      font-size: 19px;
+      letter-spacing: -0.01em;
+    }
+
+    .phase-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      margin-top: 4px;
+    }
+
+    .phase-tag.opt {
+      background: #f5f3ff;
+      color: #5b21b6;
+      border-color: #ddd6fe;
+    }
+
+    /* Steps */
+    .step {
+      position: relative;
+      padding: 14px 0 14px 36px;
+      border-bottom: 1px dashed #e5e9f0;
+    }
+
+    .step:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .step-check {
+      position: absolute;
+      left: 0;
+      top: 16px;
+      width: 22px;
+      height: 22px;
+      appearance: none;
+      -webkit-appearance: none;
+      border: 2px solid #cbd5e1;
+      border-radius: 6px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      margin: 0;
+    }
+
+    .step-check:hover {
+      border-color: var(--accent);
+    }
+
+    .step-check:checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .step-check:checked::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 2px;
+      width: 5px;
+      height: 10px;
+      border: solid #fff;
+      border-width: 0 2.2px 2.2px 0;
+      transform: rotate(45deg);
+    }
+
+    .step.done > .step-title {
+      color: var(--text-muted);
+      text-decoration: line-through;
+      text-decoration-color: #94a3b8;
+    }
+
+    .step-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      cursor: pointer;
+    }
+
+    .step-body {
+      font-size: 14px;
+      color: #334155;
+    }
+
+    .step-body p {
+      margin: 0 0 8px;
+    }
+
+    .step-body ul, .step-body ol {
+      margin: 4px 0 10px;
+      padding-left: 20px;
+    }
+
+    .step-body li {
+      margin-bottom: 4px;
+    }
+
+    code:not(pre code) {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--surface-subtle);
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 1px 5px;
+      color: #0f172a;
+    }
+
+    /* OS-conditional blocks */
+    [data-os] {
+      display: none;
+    }
+
+    body[data-active-os="mac"] [data-os~="mac"],
+    body[data-active-os="linux"] [data-os~="linux"],
+    body[data-active-os="win"] [data-os~="win"] {
+      display: block;
+    }
+
+    body[data-active-os="mac"] span[data-os~="mac"],
+    body[data-active-os="linux"] span[data-os~="linux"],
+    body[data-active-os="win"] span[data-os~="win"] {
+      display: inline;
+    }
+
+    /* Code Blocks */
+    .code-wrap {
+      margin: 10px 0 12px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid #242f42;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px 7px 14px;
+      background: var(--code-header);
+      border-bottom: 1px solid #2a364b;
+      gap: 10px;
+    }
+
+    .code-lang {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--code-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid #3a4a66;
+      background: #253147;
+      color: #e6edf7;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .copy-btn:hover {
+      background: #30405c;
+      border-color: #4f6487;
+    }
+
+    .copy-btn.copied {
+      background: #0f766e;
+      border-color: #14b8a6;
+      color: #fff;
+    }
+
+    .code-wrap pre {
+      margin: 0;
+      padding: 13px 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.8px;
+      line-height: 1.55;
+      color: var(--code-text);
+      white-space: pre;
+    }
+
+    .code-wrap pre .cm {
+      color: #7c8da8;
+    }
+
+    /* Tables */
+    .tbl-wrap {
+      overflow-x: auto;
+      margin: 10px 0 6px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      background: var(--surface-subtle);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Troubleshooting search */
+    .filter-input {
+      width: 100%;
+      max-width: 340px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13.5px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .filter-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* Ref links */
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .ref-card {
+      display: block;
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .ref-card:hover {
+      border-color: var(--accent);
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .ref-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .ref-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 10px 0 0;
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+      .sidebar {
+        position: static;
+      }
+      .toc-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .toc-link {
+        padding: 5px 10px;
+        background: var(--surface-subtle);
+      }
+      .sidebar-meta {
+        display: none;
+      }
+      .phase {
+        padding: 20px 18px;
+      }
+      .hero {
+        padding: 22px 18px;
+      }
+    }
+  </style>
+</head>
+<body data-active-os="win">
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">M</div>
+        <div>
+          <div class="brand-title">Echo Show 5（第1世代）MuseRooms 導入手順書</div>
+          <div class="brand-sub">H23K37 / checkers ・ LineageOS 18.1 v0.9 ・ muserooms/android v0.5.0</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="os-switcher" role="tablist" aria-label="使用するPCのOSを選択">
+          <button class="os-btn active" data-set-os="win" type="button">Windows</button>
+          <button class="os-btn" data-set-os="mac" type="button">Mac</button>
+          <button class="os-btn" data-set-os="linux" type="button">Linux</button>
+        </div>
+
+        <div class="progress-pill" title="チェックしたステップ数">
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <span id="progressText">0 / 16</span>
+        </div>
+
+        <button class="reset-btn" id="resetBtn" type="button">チェックをリセット</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="目次">
+      <div class="toc-title">手順の流れ</div>
+      <ul class="toc-list">
+        <li><a class="toc-link active" href="#phase0"><span class="toc-num">0</span>事前準備・OTA遮断</a></li>
+        <li><a class="toc-link" href="#phase1"><span class="toc-num">1</span>アンロック・TWRP</a></li>
+        <li><a class="toc-link" href="#phase2"><span class="toc-num">2</span>LineageOS 18.1 導入</a></li>
+        <li><a class="toc-link" href="#phase3"><span class="toc-num">3</span>USBデバッグ有効化</a></li>
+        <li><a class="toc-link" href="#phase4"><span class="toc-num">4</span>MuseRooms 導入</a></li>
+        <li><a class="toc-link" href="#phase5"><span class="toc-num">5</span>トークン・ペアリング</a></li>
+        <li><a class="toc-link" href="#phase6"><span class="toc-num">6</span>キオスク化（任意）</a></li>
+        <li><a class="toc-link" href="#trouble"><span class="toc-num">?</span>トラブル対処</a></li>
+      </ul>
+      <div class="sidebar-meta">
+        <div><strong>更新基準:</strong> 2026年12月</div>
+        <div><strong>APK方式:</strong> 署名済み配布（自前ビルド不要）</div>
+        <div>右上の OS ボタンで全コマンドが切り替わります。</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="hero-eyebrow">チェックリスト＆ワンクリックコピー対応</div>
+        <h1>事前準備から MuseRooms を動かすまで</h1>
+        <p>
+          Amazon Echo Show 5（第1世代・<code>H23K37</code> / <code>checkers</code>）をアンロックして LineageOS 18.1 を導入し、
+          <a href="https://github.com/muserooms/android" target="_blank" rel="noopener">muserooms/android</a>（MuseRooms）を動かすまでの手順を1ページにまとめました。
+          各コマンドブロックの「<strong>コピー</strong>」ボタンからそのまま貼り付けできます。
+        </p>
+
+        <div class="spec-grid">
+          <div class="spec-card">
+            <div class="spec-label">対象モデル</div>
+            <div class="spec-val">H23K37 (checkers)</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-label">動作確認済み OS</div>
+            <div class="spec-val">LineageOS 18.1 v0.9</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-label">アプリ</div>
+            <div class="spec-val">MuseRooms v0.5.0</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-label">所要時間目安</div>
+            <div class="spec-val">約 1〜2 時間</div>
+          </div>
+        </div>
+
+        <div class="callout danger">
+          <div class="callout-title">実行前の最重要警告</div>
+          <ul>
+            <li>ブートローダー解除・OS書き換えはメーカー保証対象外です。<strong>本体内データはすべて消去</strong>され、書き込み中の中断は文鎮化（起動不能）につながります。</li>
+            <li><strong>アンロックが完了するまで、Fire OS を Wi-Fi につないで通常起動しないでください。</strong>OTA 更新で対策済みブートローダー（LK）に上がると解除できなくなります。</li>
+            <li>作業中は Echo Show 5 の電源アダプターを挿したままにし、書き込み中に USB ケーブルを絶対に抜かないでください。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Phase 0 -->
+      <section class="phase" id="phase0">
+        <div class="phase-header">
+          <div>
+            <div class="phase-kicker">Phase 0</div>
+            <h2>事前準備・機材確認・PC環境構築</h2>
+          </div>
+          <span class="phase-tag">必須</span>
+        </div>
+
+        <div class="step">
+          <input type="checkbox" class="step-check" id="s0-1" />
+          <label class="step-title" for="s0-1">本体底面で「第1世代（H23K37）」か確認する</label>
+          <div class="step-body">
+            <p>中古購入の場合、箱や出品説明が誤っていることがあります。必ず本体底面の刻印を確認してください。</p>
+            <ul>
+              <li><code>H23K37</code> → 第1世代（2019年 / <code>checkers</code>）<strong>← 本手順の対象</strong></li>
+              <li><code>C76N8S</code> → 第2世代（2021年 / <code>cronos</code>）→ <code>cronos.zip</code> を使う別手順</li>
+              <li><code>H97N6S</code> 等 → 第3世代（2023年）→ 現時点で非対応</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="step">
+          <input type="checkbox" class="step-check" id="s0-2" />
+          <label class="step-title" for="s0-2">必要なもの・データ通信対応 Micro-USB ケーブルを揃える</label>
+          <div class="step-body">
+            <ul>
+              <li>Echo Show 5 本体と純正電源アダプター</li>
+              <li><strong>データ通信対応の Micro-USB ケーブル</strong>（充電専用ケーブルは PC が認識せず失敗します）</li>
+              <li>Muse アカウントと、スマホの Muse アプリ</li>
+              <li><a href="https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-1st-gen-2019-checkers.4762900/" target="_blank" rel="noopener">XDA Forums</a> の無料アカウント（アンロックツール取得用）</li>
+            </ul>
+            <div class="callout warn" data-os="mac">
+              <div class="callout-title">Mac ユーザー向けの注意</div>
+              <p>TECHO5 公式ガイドでは、第1世代（<code>checkers</code>）の<strong>アンロック工程は Windows または Linux が推奨</strong>されており、Mac では Linux ライブ USB の利用が案内されています（仮想マシンは USB 切断時に失敗しやすいので非推奨）。アンロック後の LineageOS 書き込み・MuseRooms 導入は Mac でそのまま実行できます。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <input type="checkbox" class="step-check" id="s0-3" />
+          <label class="step-title" for="s0-3">PC に Python 3・Git・adb / fastboot を入れる</label>
+          <div class="step-body">
+            <div data-os="win">
+              <p>以下をインストールし、<code>platform-tools</code> を展開したフォルダを環境変数 <code>PATH</code> に追加します（または PowerShell からフルパスで実行）。</p>
+              <ul>
+                <li><a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python 3</a>（「Add python.exe to PATH」にチェック）</li>
+                <li><a href="https://git-scm.com/download/win" target="_blank" rel="noopener">Git for Windows</a></li>
+                <li><a href="https://developer.android.com/tools/releases/platform-tools" target="_blank" rel="noopener">Android SDK Platform-Tools</a>（<code>adb.exe</code> / <code>fastboot.exe</code>）</li>
+                <li>認識しない場合：<a href="https://developer.android.com/studio/run/win-usb" target="_blank" rel="noopener">Google USB ドライバー</a></li>
+              </ul>
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span class="code-lang">PowerShell（動作確認）</span>
+                  <button class="copy-btn" type="button">コピー</button>
+                </div>
+                <pre>python --version
+adb version
+fastboot --version</pre>
+              </div>
+            </div>
+
+            <div data-os="mac">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span class="code-lang">Terminal（macOS）</span>
+                  <button class="copy-btn" type="button">コピー</button>
+                </div>
+                <pre>xcode-select --install
+brew install android-platform-tools
+python3 --version && adb version</pre>
+              </div>
+            </div>
+
+            <div data-os="linux">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span class="code-lang">Terminal（Ubuntu / Debian）</span>
+                  <button class="copy-btn" type="button">コピー</button>
+                </div>
+                <pre>sudo apt update && sudo apt install -y python3 git adb fastboot curl
+sudo usermod -aG dialout $USER
+# ModemManager が動いていると USB シリアルを奪うため一時停止
+sudo systemctl stop ModemManager 2>/dev/null || true
+python3 --version && adb version</pre>
+              </div>
+              <p><code>usermod</code> を実行した場合は、一度ログアウト→再ログインすると反映されます。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <input type="checkbox" class="step-check" id="s0-4" />
+          <label class="step-title" for="s0-4">Fire OS のビルド確認・Wi-Fi 即オフ（OTA遮断）</label>
+          <div class="step-body">
+            <p>すでに Fire OS が起動している端末の場合、「設定」→「デバイスオプション」→「デバイス情報」でビルドを確認したら、<strong>すぐに Wi-Fi をオフ</strong>にして自動更新を止めます。</p>
+            <ul>
+              <li>第1世代（<code>checkers</code>）では、2024年版 LK や <code>Fire OS 6575.1 (NS65751/8851)</code>（リバートにより再アンロック可能との報告あり）で USB 経由の <code>fastbrick</code> が動作します。</li>
+              <li>2019年版 LK は基板テストポイント短絡（BROM）、さらに新しい対策済み LK では解除不可となる場合があります。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phase 1 -->
+      <section class="phase" id="phase1">
+        <div class="phase-header">
+          <div>
+            <div class="phase-kicker">Phase 1</div>
+            <h2>ブートローダー解除（amonet）と TWRP 導入</h2>
+          </div>
+          <span class="phase-tag">最大の関門</span>
+        </div>
+
+        <div class="step">
+          <input type="checkbox" class="step-check" id="s1-1" />
+          <label class="step-title" for="s1-1">XDA スレッドから <code>amonet-checkers</code> を入手して実行する</label>
+          <div class="step-body">
+            <p>
+              アンロックツールは XDA の公式スレッド（要無料アカウント）から最新の <code>checkers</code> 用（例：<code>amonet-checkers-v2.0.2</code>）をダウンロードし、スレッドの手順に従って実行します。
+            </p>
+            <ul>
+              <li>スレッド: <a href="https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-1st-gen-2019-checkers.4762900/" target="_blank" rel="noopener">[UNLOCK][ROOT][TWRP][UNBRICK] Amazon Echo Show 5 1st Gen (2019 - checkers)</a></li>
+              <li>Windows では展開したフォルダ内の <code>fastbrick.bat</code> を実行し、画面の指示に従って電源オフ状態で USB 接続します。</li>
+              <li>アンロック実行後、可能であれば TWRP で純正パーティションのバックアップを取得しておくと安心です。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="step">
+          <input type="checkbox" class="step-check" id="s1-2" />
+          <label class="step-title" for="s1-2">TWRP 画面で起動し、<code>adb</code> 認識を確認する</label>
+          <div class="step-body">
+            <p>TWRP が開いた状態で USB 接続して確認します（「Keep System Read only?」と出たら「Keep Read Only」をタップ）。</p>
+            <div class="code-wrap">
+              <div class="code-head">
+                <span class="code-lang">接続確認（TWRP 状態）</span>
+                <button class="copy-btn" type="button">コピー</button>
+              </div>
+              <pre>adb devices -l</pre>
+            </div>
+            <p><code>recovery</code> かつ <code>device:checkers</code> が表示されれば Phase 2 に進めます。</p>
+            <div class="callout info">
+              <div class="callout-title">あとから TWRP を開き直す方法</div>
+              <p>電源と USB を両方抜いて画面を消し、<strong>「音量 ＋」ボタンだけ</strong>を押し続けながら電源アダプターを挿します（3ボタン同時押しは Fastboot モードです）。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phase 2 -->
+      <section class="phase" id="phase2">
+        <div class="phase-header">
+          <div>
+            <div class="phase-kicker">Phase 2</div>
+            <h2>LineageOS 18.1（第1世代 v0.9）の書き込み</h2>
+          </div>
+          <span class="phase-tag">データ全消去</span>
+        </div>
+
+        <div class="step">
+          <input type="checkbox" class="step-check" id="s2-1" />
+          <label class="step-title" for="s2-1"><code>checkers.zip</code>（v0.9）をダウンロードして SHA-256 を確認</label>
+          <div class="step-body">
+            <p>MuseRooms は第1世代の <strong>v0.9</strong> で動作確認済みです。展開（解凍）せず <code>.zip</code> のまま保存してください。</p>
+            <ul>
+              <li><a href="https://github.com/amazon-oss/releases/releases/tag/lineage-18.1-checkers-v0.9" target="_blank" rel="noopener">amazon-oss/releases: lineage-18.1-checkers-v0.9</a></li>
+            </ul>
+            <div data-os="win">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span class="code-lang">PowerShell（ZIP を置いたフォルダで実行）</span>
+                  <button class="copy-btn" type="button">コピー</button>
+                </div>
+                <pre>Get-FileHash lineage-18.1-*.zip</pre>
+              </div>
+            </div>
+            <div data-os="mac linux">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span class="code-lang">Terminal（ZIP を置いたフォルダで実行）</span>
+                  <button class="copy-btn" type="button">コピー</button>
+                </div>
+                <pre>shasum -a 256 lineage-18.1-*.zip</pre>
+              </div>
+            </div>
+            <p>出力された文字列が配布ページの <code>sha256sum</code> と一致すれば正常です。</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <input type="checkbox" class="step-check" id="s2-2" />
+          <label class="step-title" for="s2-2">TWRP で Format Data → ADB Sideload で書き込む</label>
+          <div class="step-body">
+            <ol>
+              <li>TWRP で <strong>「Wipe」→「Format Data」</strong> を選び、<code>yes</code> と入力して実行。</li>
+              <li>TWRP の最初の画面に戻り、<strong>「Advanced」→「ADB Sideload」</strong> を開始。</li>
+              <li>PC から以下を実行（ファイル名は実際にダウンロードした ZIP 名に合わせてください）：</li>
+            </ol>
+            <div data-os="win">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span class="code-lang">PowerShell（送信・数分かかります）</span>
+                  <button class="copy-btn" type="button">コピー</button>
+                </div>
+                <pre>adb sideload (Get-Item lineage-18.1-*-checkers.zip).FullName</pre>
+              </div>
+            </div>
+            <div data-os="mac linux">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span class="code-lang">Terminal（送信・数分かかります）</span>
+                  <button class="copy-btn" type="button">コピー</button>
+                </div>
+                <pre>adb sideload lineage-18.1-*-checkers.zip</pre>
+              </div>
+            </div>
+            <p>エラーがないことを確認したら、TWRP 画面で <strong>「Reboot System」</strong> をタップします（初回起動は 2〜3 分かかります）。</p>
+            <div class="callout info">
+              <div class="callout-title">日本国内での運用補足（Wi-Fi 国コード JP 固定）</div>
+              <p>電波法・技適の観点から、Wi-Fi 国コードは <code>JP</code> に固定し、端末を親機にするテザリング（SoftAP）は使わない運用が推奨されています。再起動前に TWRP の <code>adb shell</code> で <code>ro.boot.wificountrycode=JP</code> を <code>/system/vendor/build.prop</code> に追記するか、起動後に確認できます。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <input type="checkbox" class="step-check" id="s2-3" />
+          <label class="step-title" for="s2-3">（任意・推奨）再起動前に国コード JP とミュートボタン定義を入れる</label>
+          <div class="step-body">
+            <p>第1世代（<code>checkers</code>）では、本体上部のマイクミュートボタンの入力デバイス名が <strong><code>gating</code></strong> です（第2世代の <code>gpio-privacy-button</code> とは異なります）。TWRP 上で以下を実行すると、国コード JP 固定と「ボタンを押しても画面が消灯しない」設定を反映できます。</p>
+            <div class="code-wrap">
+              <div class="code-head">
+                <span class="code-lang">TWRP 接続中（任意：国コード JP &amp; gating.kl）</span>
+                <button class="copy-btn" type="button">コピー</button>
+              </div>
+              <pre>adb shell 'mkdir -p /tmp/sysmnt; umount /system_root 2>/dev/null; umount /system 2>/dev/null; mount -t ext4 -o rw /dev/block/by-name/system /tmp/sysmnt'
+adb shell 'grep -q ^ro.boot.wificountrycode= /tmp/sysmnt/system/vendor/build.prop || (echo >> /tmp/sysmnt/system/vendor/build.prop && echo ro.boot.wificountrycode=JP >> /tmp/sysmnt/system/vendor/build.prop)'
+adb shell 'echo key 116 WAKEUP > /tmp/sysmnt/system/usr/keylayout/gating.kl && chown 0:0 /tmp/sysmnt/system/usr/keylayout/gating.kl && chmod 0644 /tmp/sysmnt/system/usr/keylayout/gating.kl && chcon u:object_r:system_file:s0 /tmp/sysmnt/system/usr/keylayout/gating.kl'
+adb shell 'sync && umount /tmp/sysmnt'</pre>
+            </div>
+            <p>※ Phase 6 のキオスク化スクリプトを実行する場合も、本体上部ボタンで画面を休ませる設定が自動で入ります。</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <input type="checkbox" class="step-check" id="s2-4" />
+          <label class="step-title" for="s2-4">LineageOS 初期設定で Wi-Fi に接続する</label>
+          <div class="step-body">
+            <p>言語を「日本語」にして自宅 Wi-Fi に接続します。<strong>Google などのアカウントは追加不要</strong>です（あとでキオスク化する場合はアカウントがあると止まるため、追加しないでください）。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phase 3 -->
+      <section class="phase" id="phase3">
+        <div class="phase-header">
+          <div>
+            <div class="phase-kicker">Phase 3</div>
+            <h2>USB デバッグを有効にする</h2>
+          </div>
+          <span class="phase-tag">必須</span>
+        </div>
+
+        <div class="step">
+          <input type="checkbox" class="step-check" id="s3-1" />
+          <label class="step-title" for="s3-1">開発者向けオプションを出して USB デバッグを ON</label>
+          <div class="step-body">
+            <ol>
+              <li>Echo Show で「設定」→ いちばん下の「タブレット情報」を開く。</li>
+              <li>「<strong>ビルド番号</strong>」を <strong>7 回連続タップ</strong>（「開発者向けオプションが有効になりました」と表示）。</li>
+              <li>「設定」→「システム」→「詳細設定」→「開発者向けオプション」→「<strong>USB デバッグ</strong>」を ON。</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="step">
+          <input type="checkbox" class="step-check" id="s3-2" />
+          <label class="step-title" for="s3-2">PC から認識・許可を確認する</label>
+          <div class="step-body">
+            <div class="code-wrap">
+              <div class="code-head">
+                <span class="code-lang">adb 認識 &amp; 国コード / BLE 確認</span>
+                <button class="copy-btn" type="button">コピー</button>
+              </div>
+              <pre>adb devices
+<span class="cm"># Echo Show に確認が出たら「常に許可する」にチェックして許可したあと、再度実行:</span>
+adb shell 'getprop ro.lineage.version; cmd wifi get-country-code; pm list features | grep bluetooth_le'</pre>
+            </div>
+            <p><code>device</code> と表示され、<code>feature:android.hardware.bluetooth_le</code> が出ていれば準備完了です。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phase 4 -->
+      <section class="phase" id="phase4">
+        <div class="phase-header">
+          <div>
+            <div class="phase-kicker">Phase 4</div>
+            <h2>MuseRooms（署名済み APK）をインストール</h2>
+          </div>
+          <span class="phase-tag">自前ビルド不要</span>
+        </div>
+
+        <div class="step">
+          <input type="checkbox" class="step-check" id="s4-1" />
+          <label class="step-title" for="s4-1">最新リリースの APK と SHA256SUMS を空のフォルダに保存</label>
+          <div class="step-body">
+            <p>以下のページから <code>muse-rooms-vX.Y.Z.apk</code> と <code>SHA256SUMS</code> の2ファイルを、新しい空のフォルダにダウンロードします。</p>
+            <ul>
+              <li><a href="https://github.com/muserooms/android/releases/latest" target="_blank" rel="noopener">muserooms/android Releases (latest)</a></li>
+            </ul>
+            <p>ターミナル / PowerShell でそのフォルダに移動し、破損チェックを実行します。</p>
+            <div data-os="win">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span class="code-lang">PowerShell（True と出れば正常）</span>
+                  <button class="copy-btn" type="button">コピー</button>
+                </div>
+                <pre>(Get-FileHash muse-rooms-v*.apk).Hash -eq (Get-Content SHA256SUMS).Split()[0]</pre>
+              </div>
+            </div>
+            <div data-os="mac linux">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span class="code-lang">Terminal（OK と出れば正常）</span>
+                  <button class="copy-btn" type="button">コピー</button>
+                </div>
+                <pre>shasum -a 256 -c SHA256SUMS</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <input type="checkbox" class="step-check" id="s4-2" />
+          <label class="step-title" for="s4-2">APK をインストールして権限を付与・起動する</label>
+          <div class="step-body">
+            <div data-os="win">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span class="code-lang">PowerShell</span>
+                  <button class="copy-btn" type="button">コピー</button>
+                </div>
+                <pre>adb install -r -g (Get-Item muse-rooms-v*.apk).FullName
+adb shell -n appops set io.github.muserooms SYSTEM_ALERT_WINDOW allow
+adb shell -n am start -n io.github.muserooms/io.github.muserooms.ui.MainActivity</pre>
+              </div>
+            </div>
+            <div data-os="mac linux">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span class="code-lang">Terminal（Mac / Linux）</span>
+                  <button class="copy-btn" type="button">コピー</button>
+                </div>
+                <pre>adb install -r -g muse-rooms-v*.apk
+adb shell -n appops set io.github.muserooms SYSTEM_ALERT_WINDOW allow
+adb shell -n am start -n io.github.muserooms/io.github.muserooms.ui.MainActivity</pre>
+              </div>
+            </div>
+            <p>Echo Show の画面に MuseRooms のセットアップ画面が表示されれば成功です。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phase 5 -->
+      <section class="phase" id="phase5">
+        <div class="phase-header">
+          <div>
+            <div class="phase-kicker">Phase 5</div>
+            <h2>SDK トークン登録と Muse アプリのペアリング</h2>
+          </div>
+          <span class="phase-tag">必須</span>
+        </div>
+
+        <div class="step">
+          <input type="checkbox" class="step-check" id="s5-1" />
+          <label class="step-title" for="s5-1">SDK トークン（<code>mgst_…</code>）を発行して Echo Show に送る</label>
+          <div class="step-body">
+            <ol>
+              <li>PC かスマホで <a href="https://gadgets.muse.ai/settings/sdk-tokens" target="_blank" rel="noopener">gadgets.muse.ai/settings/sdk-tokens</a> を開き、SDK トークン（48文字・<code>mgst_…</code>）を作成します。</li>
+              <li>Echo Show を USB 接続したまま、以下のワンライナーを実行し、トークンを貼り付けて Enter（セキュリティのため文字は表示されません）。</li>
+            </ol>
+            <div data-os="win">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span class="code-lang">PowerShell</span>
+                  <button class="copy-btn" type="button">コピー</button>
+                </div>
+                <pre>curl.exe --proto '=https' --tlsv1.2 -fLO https://raw.githubusercontent.com/muserooms/echo/main/scripts/set-sdk-token.ps1; if ($?) { powershell -ExecutionPolicy Bypass -File set-sdk-token.ps1 }</pre>
+              </div>
+            </div>
+            <div data-os="mac linux">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span class="code-lang">Terminal（Mac / Linux）</span>
+                  <button class="copy-btn" type="button">コピー</button>
+                </div>
+                <pre>curl --proto '=https' --tlsv1.2 -fLO https://raw.githubusercontent.com/muserooms/echo/main/scripts/set-sdk-token.sh && sh set-sdk-token.sh</pre>
+              </div>
+            </div>
+            <p>※ トークンはパスワードと同じく他人に公開しないでください。Echo Show 画面の「画面で入力」からも直接入力できます。</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <input type="checkbox" class="step-check" id="s5-2" />
+          <label class="step-title" for="s5-2">スマホの Muse アプリから Bluetooth ペアリングする</label>
+          <div class="step-body">
+            <ol>
+              <li>Echo Show 画面で「次へ」→「<strong>受付を開始</strong>」（10分間 BLE 待機）。</li>
+              <li>スマホの Bluetooth を ON にし、Muse アプリの <strong>設定 → デバイス → 開発者モード</strong> で「<strong>Allow community devices</strong>（コミュニティデバイスを許可）」を ON。</li>
+              <li>Muse アプリの <strong>Add Device</strong> から Echo 画面に出ている <code>MuseGadget…</code> を選択し、Wi-Fi を確認して進める。</li>
+              <li>Echo Show 画面で設定用パスコード（4〜8桁）を決める（「あとで」も可）→「<strong>はじめる</strong>」。</li>
+            </ol>
+            <p>待機画面が表示されたら完了です！呼びかけるときは日本語の「ミューゼ」ではなく、英語寄りに「<strong>ヘイ・ミューズ</strong>」と区切ると反応しやすいです。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phase 6 -->
+      <section class="phase" id="phase6">
+        <div class="phase-header">
+          <div>
+            <div class="phase-kicker">Phase 6</div>
+            <h2>キオスク（Muse 専用機）にする</h2>
+          </div>
+          <span class="phase-tag opt">任意</span>
+        </div>
+
+        <p style="font-size:13.5px; color:var(--text-muted); margin-top:0;">
+          ホーム画面・通知バー・ロック画面を消し、夜間の自動アップデートや上部ボタンでの画面休止を有効にします。あとから PC で元に戻せます。
+        </p>
+
+        <div class="step">
+          <input type="checkbox" class="step-check" id="s6-1" />
+          <label class="step-title" for="s6-1">アカウントがないことを確認し「ルート状態でのデバッグ」を ON</label>
+          <div class="step-body">
+            <ol>
+              <li>Echo Show の「設定」→「アカウント」に Google 等のアカウントが入っていないことを確認（あれば削除）。</li>
+              <li>「設定」→「システム」→「詳細設定」→「開発者向けオプション」→「<strong>ルート状態でのデバッグ</strong>（Rooted debugging）」を ON。</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="step">
+          <input type="checkbox" class="step-check" id="s6-2" />
+          <label class="step-title" for="s6-2"><code>setup-kiosk</code> スクリプトを実行する</label>
+          <div class="step-body">
+            <div data-os="win">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span class="code-lang">PowerShell</span>
+                  <button class="copy-btn" type="button">コピー</button>
+                </div>
+                <pre>curl.exe --proto '=https' --tlsv1.2 -fLO https://github.com/muserooms/echo/releases/latest/download/setup-kiosk.ps1; if ($?) { powershell -ExecutionPolicy Bypass -File setup-kiosk.ps1 }</pre>
+              </div>
+            </div>
+            <div data-os="mac linux">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span class="code-lang">Terminal（Mac / Linux）</span>
+                  <button class="copy-btn" type="button">コピー</button>
+                </div>
+                <pre>curl --proto '=https' --tlsv1.2 -fLO https://github.com/muserooms/echo/releases/latest/download/setup-kiosk.sh && sh setup-kiosk.sh</pre>
+              </div>
+            </div>
+            <p>途中で <code>Turn Rooted debugging off? [Y/n]</code> と聞かれたら <strong>Enter</strong> を押します。Echo Show が再起動し <code>Done.</code> と出たら完了です。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Troubleshooting -->
+      <section class="phase" id="trouble">
+        <div class="phase-header">
+          <div>
+            <div class="phase-kicker">Reference</div>
+            <h2>トラブル対処・よく使う補助コマンド</h2>
+          </div>
+          <span class="phase-tag">早見表</span>
+        </div>
+
+        <input class="filter-input" id="troubleFilter" type="search" placeholder="症状・キーワードで絞り込み（例: adb, sideload, PIN）" />
+
+        <div class="tbl-wrap">
+          <table id="troubleTable">
+            <thead>
+              <tr>
+                <th style="width: 34%;">症状・表示</th>
+                <th>原因と対処</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>adb devices</code> に何も出ない / <code>No device is connected</code></td>
+                <td>充電専用ケーブルの可能性があります。データ通信対応 Micro-USB ケーブルに替え、USB デバッグ ON を確認。Windows では Google USB ドライバーが必要な場合があります。</td>
+              </tr>
+              <tr>
+                <td><code>unauthorized</code> と出る</td>
+                <td>Echo Show の画面に「USB デバッグを許可しますか？」が出ています。許可をタップするか、ケーブルを挿し直してください。</td>
+              </tr>
+              <tr>
+                <td><code>adb sideload</code> で端末が見つからない</td>
+                <td>TWRP で「Advanced」→「ADB Sideload」の受信を開始し、<code>adb devices</code> に <code>sideload</code> と出ることを確認してください。</td>
+              </tr>
+              <tr>
+                <td>書き込み中にエラーが出た</td>
+                <td>再起動せずに、ファイルが第1世代用（<code>checkers.zip</code>）か、<code>sha256sum</code> が一致しているかを確認してください。</td>
+              </tr>
+              <tr>
+                <td><code>The device has … account(s)</code>（キオスク時）</td>
+                <td>Echo Show の「設定」→「アカウント」からアカウントをすべて削除して再実行してください。</td>
+              </tr>
+              <tr>
+                <td><code>Rooted debugging is off</code>（キオスク時）</td>
+                <td>開発者向けオプションの「ルート状態でのデバッグ」を ON にして再実行してください。</td>
+              </tr>
+              <tr>
+                <td>設定のパスコード（PIN）を忘れた</td>
+                <td>USB 接続して下のコマンドを実行するとリセットできます。</td>
+              </tr>
+              <tr>
+                <td>「Hey Muse」が反応しにくい</td>
+                <td>日本語の「ミューゼ」ではなく、英語寄りに「<strong>ヘイ・ミューズ</strong>」と区切ってはっきり発音すると検知しやすくなります。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-wrap" style="margin-top: 14px;">
+          <div class="code-head">
+            <span class="code-lang">補助: 設定パスコード（PIN）をリセット</span>
+            <button class="copy-btn" type="button">コピー</button>
+          </div>
+          <pre>adb shell am broadcast -n io.github.muserooms/io.github.muserooms.service.AdminCommandReceiver -a io.github.muserooms.ACTION_RESET_PIN</pre>
+        </div>
+
+        <h3 style="font-size:14.5px; margin: 20px 0 10px;">公式ドキュメント・一次リンク</h3>
+        <div class="ref-grid">
+          <a class="ref-card" href="https://github.com/muserooms/android" target="_blank" rel="noopener">
+            <div class="ref-title">muserooms/android</div>
+            <div class="ref-desc">MuseRooms 本体リポジトリ・リリース</div>
+          </a>
+          <a class="ref-card" href="https://github.com/muserooms/echo/blob/main/docs/ja/setup.md" target="_blank" rel="noopener">
+            <div class="ref-title">muserooms/echo setup.md</div>
+            <div class="ref-desc">公式の日本語セットアップガイド</div>
+          </a>
+          <a class="ref-card" href="https://github.com/muserooms/echo/blob/main/docs/ja/kiosk.md" target="_blank" rel="noopener">
+            <div class="ref-title">muserooms/echo kiosk.md</div>
+            <div class="ref-desc">キオスク（専用機化）公式ガイド</div>
+          </a>
+          <a class="ref-card" href="https://github.com/amazon-oss/releases/releases/tag/lineage-18.1-checkers-v0.9" target="_blank" rel="noopener">
+            <div class="ref-title">LineageOS 18.1 checkers v0.9</div>
+            <div class="ref-desc">第1世代用 ROM 配布ページ</div>
+          </a>
+          <a class="ref-card" href="https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-1st-gen-2019-checkers.4762900/" target="_blank" rel="noopener">
+            <div class="ref-title">XDA: amonet-checkers</div>
+            <div class="ref-desc">第1世代アンロック公式スレッド</div>
+          </a>
+          <a class="ref-card" href="https://gadgets.muse.ai/settings/sdk-tokens" target="_blank" rel="noopener">
+            <div class="ref-title">Muse SDK Tokens</div>
+            <div class="ref-desc">SDK トークン（mgst_…）発行画面</div>
+          </a>
+        </div>
+      </section>
+
+      <div class="footer">
+        作成元: imozuru 調査記録（2026-12-30） ・ オフライン単体動作 / チェック状態と OS 選択はブラウザ内に自動保存されます
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const OS_KEY = "muserooms_guide_os";
+      const CHECK_KEY = "muserooms_guide_checks";
+
+      // OS Switcher
+      const osBtns = document.querySelectorAll(".os-btn");
+      function setOS(os) {
+        document.body.setAttribute("data-active-os", os);
+        osBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.setOs === os));
+        try { localStorage.setItem(OS_KEY, os); } catch (_) {}
+      }
+      osBtns.forEach(btn => btn.addEventListener("click", () => setOS(btn.dataset.setOs)));
+      try {
+        const savedOs = localStorage.getItem(OS_KEY);
+        if (savedOs === "win" || savedOs === "mac" || savedOs === "linux") {
+          setOS(savedOs);
+        } else {
+          const ua = navigator.userAgent.toLowerCase();
+          if (ua.includes("mac")) setOS("mac");
+          else if (ua.includes("linux")) setOS("linux");
+          else setOS("win");
+        }
+      } catch (_) {}
+
+      // Checklist persistence & progress
+      const checks = Array.from(document.querySelectorAll(".step-check"));
+      const progressFill = document.getElementById("progressFill");
+      const progressText = document.getElementById("progressText");
+
+      function updateProgress() {
+        const done = checks.filter(c => c.checked).length;
+        const total = checks.length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        progressFill.style.width = pct + "%";
+        progressText.textContent = done + " / " + total;
+        checks.forEach(c => {
+          const step = c.closest(".step");
+          if (step) step.classList.toggle("done", c.checked);
+        });
+      }
+
+      function saveChecks() {
+        const state = {};
+        checks.forEach(c => { if (c.id) state[c.id] = c.checked; });
+        try { localStorage.setItem(CHECK_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
+      try {
+        const raw = localStorage.getItem(CHECK_KEY);
+        if (raw) {
+          const state = JSON.parse(raw);
+          checks.forEach(c => { if (c.id && state[c.id]) c.checked = true; });
+        }
+      } catch (_) {}
+      updateProgress();
+
+      checks.forEach(c => c.addEventListener("change", () => {
+        updateProgress();
+        saveChecks();
+      }));
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        checks.forEach(c => { c.checked = false; });
+        updateProgress();
+        saveChecks();
+      });
+
+      // Copy buttons (with fallback for file://)
+      async function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (_) {}
+        }
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      document.querySelectorAll(".copy-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const wrap = btn.closest(".code-wrap");
+          const pre = wrap ? wrap.querySelector("pre") : null;
+          if (!pre) return;
+          // Exclude comment-only lines when copying? Keep exact commands if comments are helpful,
+          // actually strip pure comment lines starting with "# " only if there are non-comment lines.
+          const raw = pre.innerText.replace(/\n$/, "");
+          const ok = await copyText(raw);
+          if (ok) {
+            const orig = btn.textContent;
+            btn.textContent = "コピー済み ✓";
+            btn.classList.add("copied");
+            setTimeout(() => {
+              btn.textContent = orig;
+              btn.classList.remove("copied");
+            }, 1500);
+          }
+        });
+      });
+
+      // Troubleshooting filter
+      const filterInput = document.getElementById("troubleFilter");
+      const rows = Array.from(document.querySelectorAll("#troubleTable tbody tr"));
+      filterInput.addEventListener("input", () => {
+        const q = filterInput.value.trim().toLowerCase();
+        rows.forEach(r => {
+          const hit = !q || r.innerText.toLowerCase().includes(q);
+          r.style.display = hit ? "" : "none";
+        });
+      });
+
+      // Active TOC highlighting
+      const tocLinks = Array.from(document.querySelectorAll(".toc-link"));
+      const sections = tocLinks
+        .map(a => document.querySelector(a.getAttribute("href")))
+        .filter(Boolean);
+
+      if ("IntersectionObserver" in window && sections.length) {
+        const io = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              const id = "#" + entry.target.id;
+              tocLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === id));
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px" });
+        sections.forEach(s => io.observe(s));
+      }
+    })();
+  </script>
+</body>
+</html>

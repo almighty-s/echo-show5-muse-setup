@@ -1,0 +1,9 @@
+# imozuru locks
+*.lock
+
+# Do not commit saved third-party raw sources (imozuru boundary)
+sources/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db

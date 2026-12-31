@@ -1,0 +1,222 @@
+{
+  "title": "Echo Show 5（第1世代）に Muse を入れる方法",
+  "question": "Amazon Echo Show 5（第1世代・H23K37・checkers）に Meta の AI エージェント Muse を導入する方法・手順・前提条件・失敗ポイント・第2世代向け手順との違いは何か。",
+  "stopped": "全5論点に原文の場所が付いた（停止条件1）／Gear 1 検索上限（4クエリ群）到達。XDA スレッドは 403 で自動取得不可。",
+  "claims": [
+    {
+      "claim": "この分野の知見はどこに集まっているか（媒体・言語圏）",
+      "status": "根拠あり",
+      "note": "一次リポジトリは GitHub、アンロック情報は XDA、第1世代での実機再現記録は 2026年12月の日本語記事（Qiita・Zenn・note）に集中している。",
+      "quotes": [
+        {
+          "file": "qiita-kurenai-taka-checkers.md",
+          "line": 219,
+          "text": "echo-muse（nuitsjp）: [https://github.com/nuitsjp/echo-muse](https://github.com/nuitsjp/echo-muse)",
+          "mark": "〔本人〕AI 補助"
+        },
+        {
+          "file": "qiita-kurenai-taka-checkers.md",
+          "line": 225,
+          "text": "amonet（checkers 向けアンロック）: [https://github.com/R0rt1z2/amonet](https://github.com/R0rt1z2/amonet)",
+          "mark": "〔本人〕AI 補助"
+        },
+        {
+          "file": "note-noz-app-hey-muse.md",
+          "line": 111,
+          "text": "[wobsoriano/hey-muse](https://github.com/wobsoriano/hey-muse)",
+          "mark": "〔本人〕"
+        },
+        {
+          "file": "note-noz-app-hey-muse.md",
+          "line": 113,
+          "text": "[HuskerMinion/techo5](https://github.com/HuskerMinion/techo5)",
+          "mark": "〔本人〕"
+        }
+      ]
+    },
+    {
+      "claim": "第1世代（checkers / H23K37）に Muse を入れる主な方式は何種類あるか",
+      "status": "根拠あり",
+      "note": "LineageOS 18.1 + echo-muse（Android）方式と、TECHO5 + hey-muse（Alpine Linux）方式の2系統がある。どちらも公式の対象表記は第2世代（cronos）中心だが、第1世代での動作報告がある。",
+      "quotes": [
+        {
+          "file": "qiita-kurenai-taka-checkers.md",
+          "line": 52,
+          "text": "Echo Show 5（第2世代）に LineageOS 18.1 とオープンソースのアプリ「echo-muse」を入れ、Muse の音声ガジェットとして使うという内容でした。",
+          "mark": "〔本人〕AI 補助"
+        },
+        {
+          "file": "qiita-kurenai-taka-checkers.md",
+          "line": 58,
+          "text": "結論から書くと、LineageOS の自前ビルドから echo-muse の導入・改修まで一通り完了し、Muse の音声ガジェットとして常駐する構成ができました。",
+          "mark": "〔本人〕AI 補助"
+        },
+        {
+          "file": "note-noz-app-hey-muse.md",
+          "line": 47,
+          "text": "TECHO5 とは Echo Show 5 の純正Fire OSとAlexaを消し、代わりに軽量なAlpine LinuxとGo製の単一デーモン（ echod ）を動かすオープンファームウェアです。",
+          "mark": "〔本人〕"
+        },
+        {
+          "file": "note-noz-app-hey-muse.md",
+          "line": 51,
+          "text": "TECHO5をベースに、会話の相手先としてMetaのAIエージェント「Muse」を追加したフォークです。AlexaもHome Assistantも不要で、Echo Show 5本体からMuseアプリとBluetoothペアリングし、専用の「Hey Muse」という呼びかけで使えるようになります。",
+          "mark": "〔本人〕"
+        },
+        {
+          "file": "hey-muse-readme.md",
+          "line": 66,
+          "text": "The release carries a boot image for the Show 5 2nd gen only, the one board this was tried on.",
+          "ja": "リリースには、検証した唯一の機種である Show 5 第2世代用のブートイメージのみが含まれている。",
+          "mark": "〔公式〕"
+        }
+      ]
+    },
+    {
+      "claim": "ブートローダー解除・OS導入・Muse連携の具体的手順と必要なツール・環境は何か",
+      "status": "根拠あり",
+      "note": "共通の前提はブートローダー解除（amonet）とデータ通信対応 USB ケーブル。echo-muse は自前ビルド（JDK 17+ / Android SDK）、hey-muse は第1世代向け上流 TECHO5 を土台に A/B スロットで導入する報告がある。",
+      "quotes": [
+        {
+          "file": "techo5-getting-started.md",
+          "line": 72,
+          "text": "| Echo Show 5 and Show 8 1st gen | Yes | Yes | Use a Linux live USB |",
+          "ja": "Echo Show 5・Show 8 第1世代のアンロック対応: Windows 可 / Linux 可 / Mac は Linux ライブ USB を使用。",
+          "mark": "〔公式〕"
+        },
+        {
+          "file": "qiita-kurenai-taka-checkers.md",
+          "line": 95,
+          "text": "fastbrick を実行してブートローダーを書き換え、TWRP（カスタムリカバリ）の導入まで完了しています。",
+          "mark": "〔本人〕AI 補助"
+        },
+        {
+          "file": "qiita-kurenai-taka-checkers.md",
+          "line": 134,
+          "text": "Muse 側の gadgets.muse.ai で SDK トークンを発行し、端末へ登録して BLE ペアリングの受付を開始。iPhone の Muse アプリで「コミュニティデバイスを許可」を有効化してから端末を追加し、ペアリングが完了しました。",
+          "mark": "〔本人〕AI 補助"
+        },
+        {
+          "file": "echo-muse-readme.md",
+          "line": 7,
+          "text": "no prebuilt APKs are distributed.",
+          "ja": "ビルド済みの APK は配布されていない。",
+          "mark": "〔公式〕"
+        },
+        {
+          "file": "echo-muse-readme.md",
+          "line": 37,
+          "text": "- **Git** and **JDK 17 or later** (for example, Eclipse Temurin 17)",
+          "ja": "Git と JDK 17 以上（例: Eclipse Temurin 17）。",
+          "mark": "〔公式〕"
+        },
+        {
+          "file": "note-noz-app-hey-muse.md",
+          "line": 77,
+          "text": "そこで今回は、まず第1世代対応の上流TECHO5を`slot a`に入れて土台を作り、予備の`slot b`へ`hey-muse`を流し込む形を取りました。TECHO5はA/Bスロット構成になっているため、万が一`slot b`が起動できなくても自動で`slot a`に戻ってくれるのが安心でした。",
+          "mark": "〔本人〕"
+        }
+      ]
+    },
+    {
+      "claim": "どこで失敗するか（ブートローダー制限・第2世代との差分・運用上の制約）",
+      "status": "根拠あり",
+      "note": "最大の関門は LK（ブートローダー）バージョン。第1世代固有の点として、パッチ0017適用のための ROM 自前ビルド、ミュートボタンのデバイス名 gating、ハードウェアミュート非動作、hey-muse の日本語 TTS 制約がある。",
+      "quotes": [
+        {
+          "file": "qiita-kurenai-taka-checkers.md",
+          "line": 72,
+          "text": "2024年版の LK なら、USB 経由の fastbrick でそのままアンロックできる",
+          "mark": "〔本人〕AI 補助"
+        },
+        {
+          "file": "qiita-kurenai-taka-checkers.md",
+          "line": 74,
+          "text": "2019年版の LK では fastbrick が使えず、分解して基板のテストポイントをショートさせる経路（BROM）しかない",
+          "mark": "〔本人〕AI 補助"
+        },
+        {
+          "file": "qiita-kurenai-taka-checkers.md",
+          "line": 76,
+          "text": "さらに新しい LK では脆弱性自体が修正済みで、アンロック手段がない",
+          "mark": "〔本人〕AI 補助"
+        },
+        {
+          "file": "qiita-kurenai-taka-checkers.md",
+          "line": 85,
+          "text": "ところが第1世代向け LineageOS の配布ビルドでは Bluetooth まわりに不具合があり、それを直すパッチ（通称パッチ0017）は配布ビルドに含まれていません。適用には ROM の自前ビルドが必要です。",
+          "mark": "〔本人〕AI 補助"
+        },
+        {
+          "file": "echo-muse-kurenai-readme.md",
+          "line": 9,
+          "text": "第1世代では入力デバイス名が `gating` になるため、マイクミュートボタン用のキーレイアウトは `gating.kl`（`key 116 WAKEUP`）として配置します",
+          "mark": "〔公式〕"
+        },
+        {
+          "file": "qiita-kurenai-taka-checkers.md",
+          "line": 167,
+          "text": "ボタンの押下自体は検知されますが、マイクの電源を物理的に切る仕組みやミュート表示の LED は純正 Fire OS 側の作りで動くもので、LineageOS にはそれがありません。",
+          "mark": "〔本人〕AI 補助"
+        },
+        {
+          "file": "note-noz-app-hey-muse.md",
+          "line": 81,
+          "text": "`hey-muse`に内蔵されている無料音声（SVOX Pico）は英語専用で、日本語を喋らせるには通常OpenAIの有料APIキーが必要になります。",
+          "mark": "〔本人〕"
+        },
+        {
+          "file": "qiita-kurenai-taka-checkers.md",
+          "line": 197,
+          "text": "日本語では「ミューゼ」と言うことが多いのですが、検知モデルが想定しているのは英語の「Muse（ミューズ）」です。「ヘイ・ミューズ」と区切ってはっきり言うと、肉声でも反応するようになりました。",
+          "mark": "〔本人〕AI 補助"
+        }
+      ]
+    },
+    {
+      "claim": "元になった一次資料・リポジトリ（技適の扱い含む）",
+      "status": "根拠あり",
+      "note": "技適のコード監査記事は第2世代（cronos）を対象とした個人解釈であり、第1世代（checkers）そのものの認証番号・個別確認は別記事にはない。",
+      "quotes": [
+        {
+          "file": "zenn-nuits-giteki.md",
+          "line": 25,
+          "text": "調べた結果、LineageOS 18.1 へ入れ替えても Wi-Fi の国コードを JP に固定して運用すれば、技適上の問題は生じないと私は解釈しました。",
+          "mark": "〔観察〕"
+        },
+        {
+          "file": "zenn-nuits-giteki.md",
+          "line": 39,
+          "text": "本記事は 2026年12月時点での公開リポジトリ（R0rt1z2/amonet および amazon-oss 各リポジトリ）を調べたうえでの私個人の解釈をまとめたものであり、法的な適法性を保証するものではありません。",
+          "mark": "〔観察〕"
+        }
+      ]
+    }
+  ],
+  "disagreements": [
+    {
+      "topic": "hey-muse の第1世代（checkers）対応",
+      "quotes": [
+        {
+          "file": "hey-muse-readme.md",
+          "line": 91,
+          "text": "the Show 5 1st gen, the Show 8, the Spot and the Dot,",
+          "who": "hey-muse README（未テストと明記）",
+          "ja": "Show 5 第1世代、Show 8、Spot、Dot は未テスト。",
+          "context_note": "Not tested: の列挙内"
+        },
+        {
+          "file": "note-noz-app-hey-muse.md",
+          "line": 75,
+          "text": "コードの中身を確認すると第1世代（checkers）向けのスピーカーやマイク制御もしっかり引き継がれており、カーネルも上流TECHO5と共通です。",
+          "who": "noz_app（実機導入記録）"
+        }
+      ]
+    }
+  ],
+  "unreached": [
+    "https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-1st-gen-2019-checkers.4762900/ — HTTP 403 Forbidden のため fetch.py で取得不可（アンロックファイル自体は XDA の無料アカウントが必要と TECHO5 ガイドに記載）。",
+    "https://github.com/HuskerMinion/techo5/blob/main/docs/show-quick-start.md — Gear 1 範囲外のため未取得。",
+    "第1世代（H23K37 / checkers）単体での技適・工事設計認証コード監査 — 取得済みの技適記事は第2世代（C76N8S / cronos）を対象としている。"
+  ]
+}
