@@ -2,6 +2,28 @@
 
 Amazon Echo Show 5（第1世代・`H23K37` / `checkers`）に **LineageOS 18.1（v0.9）** と [muserooms/android](https://github.com/muserooms/android)（MuseRooms）を導入するための **Windows 11 自動化スクリプト**、**HTML 手順書**、および **`imozuru` 調査記録** のバックアップです。
 
+## スクリーンショット
+
+### Windows 11 セットアップウィザード（`setup-muserooms.ps1`）
+
+メインメニュー、USB 接続モードの自動判定（`FASTBOOT` → `recovery` 切り替え案内）、および安全に中断できる確認プロンプトの表示イメージです。
+
+![Windows 11 セットアップウィザードの表示イメージ](docs/images/wizard-menu.png)
+
+### HTML 手順書（`muserooms-setup-guide.html`）
+
+OS 切替（Windows / Mac / Linux）、進捗チェックリスト、ワンクリック「コピー」ボタン付きの手順書です。
+
+![HTML 手順書のトップ画面](docs/images/guide-top.png)
+
+![HTML 手順書のコマンドブロック（Phase 4）](docs/images/guide-commands.png)
+
+### `imozuru` 調査レポート（`digest.html`）
+
+引用照合済みの Lv1〜Lv3 解説レポートと調査記録です。
+
+![imozuru 調査レポート digest.html](docs/images/digest-report.png)
+
 ## ファイル構成
 
 | パス | 内容 |
