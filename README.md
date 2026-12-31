@@ -48,7 +48,7 @@ OS 切替（Windows / Mac / Linux）、進捗チェックリスト、ワンク�
 - **Step 2**: LineageOS 18.1 v0.9（`checkers`）自動 DL・公式 SHA-256（`7ec3016e...`）検証・TWRP 自動書き込みまたは ADB Sideload・**Wi-Fi 国コード `JP` 固定 & 第1世代用 `gating.kl` 自動反映**・再起動
 - **Step 3**: LineageOS 初期設定 & USB デバッグ有効化、`ro.lineage.version` / 国コード / `bluetooth_le` 確認
 - **Step 4**: MuseRooms 最新署名済み APK & `SHA256SUMS` 自動 DL・検証・`adb install -r -g`・オーバーレイ権限付与・起動
-- **Step 5**: `gadgets.muse.ai` の SDK トークン登録（公式 `set-sdk-token.ps1`）・スマホ Muse アプリでの BLE ペアリング案内
+- **Step 5**: `gadgets.muse.ai` の SDK トークン登録（公式 `set-sdk-token.ps1`）、**位置情報（Location）自動確認 & ON 切替**、スマホ Muse アプリでの BLE ペアリング案内（Wi-Fi 一覧に何が出るか・異常時対処を含む）
 - **Step 6（任意）**: キオスク化（公式 `setup-kiosk.ps1`）
 - **`[d]`**: USB / Fastboot / Google USB Driver 診断 & トラブル対処メニュー
 
@@ -58,6 +58,8 @@ OS 切替（Windows / Mac / Linux）、進捗チェックリスト、ワンク�
 - **PowerShell 5.1 の stderr 誤停止対策**: `$ErrorActionPreference = "Stop"` 環境で `adb devices -l` の通常起動メッセージ（`* daemon not running...`）がエラー扱いにならないよう、呼び出し中のみ `Continue` に切り替えています。
 - **USB 接続状態のリアルタイム自動判定（`Get-EchoUsbState`）**: 1.5 秒ごとに `adb`・`fastboot`・PnP デバイスを自動監視し、状態が変わったときだけ **「現在の状態 → すること → 最終行に待機案内 / 操作キー（`d` / `s` / `q`）」** の順で表示します。期待するモードになれば通知音とともに自動で次へ進みます。
 - **安全に中断できる確認プロンプト**: `Confirm-ExactWord`（`fastbrick.bat` 起動前・LineageOS 書き込み前）で `[続行: YES / 安全に中断: n または Enter]` を明示し、`n` / `no` / `q` / `quit` / `cancel` / 空 Enter で即中断します。
+- **ワイヤレス ADB 回避の案内**: LineageOS 起動後に USB 接続音が鳴らない場合、「開発者向けオプション」のワイヤレスデバッグ / ネットワーク経由の ADB（`adb connect <IP:ポート>`）でもそのまま進められる旨を待機ヒントに表示します。
+- **ペアリング前の位置情報チェック & Wi-Fi 一覧案内**: Step 5 で `location_mode` を確認し、OFF（`0`）なら ADB から ON に切り替える確認を出します。正常時に自宅 Wi-Fi の SSID 一覧が表示されること、および「その他」しか出ないときに位置情報を OFF → ON する対処法を案内します。
 
 ## よくあるトラブルと対処
 
