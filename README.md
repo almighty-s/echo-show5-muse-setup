@@ -1,25 +1,59 @@
 # Echo Show 5（第1世代 / H23K37 / checkers）MuseRooms セットアップ・バックアップ
 
-Amazon Echo Show 5（第1世代・`H23K37` / `checkers`）に LineageOS 18.1（v0.9）と [muserooms/android](https://github.com/muserooms/android)（MuseRooms）を導入するための Windows 11 自動化スクリプト、HTML 手順書、`imozuru` 調査記録のバックアップです。
+Amazon Echo Show 5（第1世代・`H23K37` / `checkers`）に **LineageOS 18.1（v0.9）** と [muserooms/android](https://github.com/muserooms/android)（MuseRooms）を導入するための **Windows 11 自動化スクリプト**、**HTML 手順書**、および **`imozuru` 調査記録** のバックアップです。
 
-## 主なファイル
+## ファイル構成
 
-- **`win11-muserooms-installer/`**
-  - `run.bat` — Windows 11 用起動バッチ（ダブルクリックで実行）
-  - `setup-muserooms.ps1` — 対話式セットアップウィザード（UTF-8 BOM / CRLF、PowerShell 5.1 互換）
-    - Step 0: PC 環境チェック & 自動構築（`winget`: Python / Git / Platform-Tools、Google USB Driver チェック・展開）
-    - Step 1: 本体確認・`amonet-checkers` 検出・`fastbrick.bat` 起動
-    - Step 2: LineageOS 18.1 v0.9 自動 DL・SHA-256 検証・書き込み・JP 国コード固定 & `gating.kl`
-    - Step 3: USB デバッグ有効化・状態確認
-    - Step 4: MuseRooms 最新署名済み APK 自動 DL・SHA-256 検証・インストール
-    - Step 5: SDK トークン登録 & Muse ペアリング案内
-    - Step 6: （任意）キオスク化（`setup-kiosk.ps1`）
-    - `[d]`: USB / Fastboot / Google USB Driver 診断 & トラブル対処
-- **`win11-muserooms-installer.zip`** — 上記インストーラーの配布用 ZIP
-- **`muserooms-setup-guide.html`** — OS 切替（Windows / Mac / Linux）・ワンクリックコピー・進捗チェックリスト付き HTML 手順書
-- **`digest.html` / `report.html` / `map.md` / `log.md` / `extracts.json` / `digest.json` / `queries.jsonl` / `fetch-log.jsonl`** — `imozuru` 調査レポートと引用照合記録
+| パス | 内容 |
+| --- | --- |
+| `win11-muserooms-installer/run.bat` | Windows 11 用起動バッチ（`-ExecutionPolicy Bypass` 付きで PowerShell を起動） |
+| `win11-muserooms-installer/setup-muserooms.ps1` | 対話式セットアップウィザード（UTF-8 BOM / CRLF、Windows PowerShell 5.1 互換） |
+| `win11-muserooms-installer.zip` | 上記インストーラーの配布用 ZIP |
+| `muserooms-setup-guide.html` | OS 切替（Windows / Mac / Linux）・ワンクリックコピー・進捗チェックリスト付き HTML 手順書 |
+| `digest.html` / `report.html` | `imozuru` による Lv1〜Lv3 解説レポート・引用照合済み抜き書き |
+| `map.md` / `log.md` / `extracts.json` / `digest.json` / `queries.jsonl` / `fetch-log.jsonl` | 探索マップ・作業ログ・引用台帳・検索/取得記録 |
+
+## Windows 11 での使い方
+
+1. `win11-muserooms-installer.zip` を展開（または `win11-muserooms-installer/` フォルダを使用）。
+2. **`run.bat`** をダブルクリックして起動します。
+3. 画面の案内に沿って進めます。進捗は `C:\echo-muserooms\progress.json`、ログは `C:\echo-muserooms\setup.log` に保存されるため、中断しても次回起動時に続きから再開できます。
+
+### ウィザードの工程
+
+- **Step 0**: PC 環境チェック & 自動構築（`winget` で Python 3.12 / Git / Platform-Tools、見つからない場合は Google 公式 `platform-tools-latest-windows.zip` を自動 DL。Google USB Driver の登録確認 & `android_winusb.inf` の展開）
+- **Step 1**: 本体確認（`H23K37`）・OTA 遮断確認・`amonet-checkers` ZIP 検出・`fastbrick.bat` 起動（`YES` 完全一致で続行 / `n`・Enter で安全に中断）
+- **Step 2**: LineageOS 18.1 v0.9（`checkers`）自動 DL・公式 SHA-256（`7ec3016e...`）検証・TWRP 自動書き込みまたは ADB Sideload・**Wi-Fi 国コード `JP` 固定 & 第1世代用 `gating.kl` 自動反映**・再起動
+- **Step 3**: LineageOS 初期設定 & USB デバッグ有効化、`ro.lineage.version` / 国コード / `bluetooth_le` 確認
+- **Step 4**: MuseRooms 最新署名済み APK & `SHA256SUMS` 自動 DL・検証・`adb install -r -g`・オーバーレイ権限付与・起動
+- **Step 5**: `gadgets.muse.ai` の SDK トークン登録（公式 `set-sdk-token.ps1`）・スマホ Muse アプリでの BLE ペアリング案内
+- **Step 6（任意）**: キオスク化（公式 `setup-kiosk.ps1`）
+- **`[d]`**: USB / Fastboot / Google USB Driver 診断 & トラブル対処メニュー
+
+## 主な改善・実機検証済みの対処（setup-muserooms.ps1）
+
+- **`adb` / `fastboot` 自動検出 & フォールバック**: `winget` の配置先（`%LOCALAPPDATA%\Microsoft\WinGet\Packages\Google.PlatformTools*`）を含めて探索し、未導入なら `C:\echo-muserooms\platform-tools` へ自動ダウンロード・展開します。
+- **PowerShell 5.1 の stderr 誤停止対策**: `$ErrorActionPreference = "Stop"` 環境で `adb devices -l` の通常起動メッセージ（`* daemon not running...`）がエラー扱いにならないよう、呼び出し中のみ `Continue` に切り替えています。
+- **USB 接続状態のリアルタイム自動判定（`Get-EchoUsbState`）**: 1.5 秒ごとに `adb`・`fastboot`・PnP デバイスを自動監視し、状態が変わったときだけ **「現在の状態 → すること → 最終行に待機案内 / 操作キー（`d` / `s` / `q`）」** の順で表示します。期待するモードになれば通知音とともに自動で次へ進みます。
+- **安全に中断できる確認プロンプト**: `Confirm-ExactWord`（`fastbrick.bat` 起動前・LineageOS 書き込み前）で `[続行: YES / 安全に中断: n または Enter]` を明示し、`n` / `no` / `q` / `quit` / `cancel` / 空 Enter で即中断します。
+
+## よくあるトラブルと対処
+
+| 症状 | 対処 |
+| --- | --- |
+| デバイスマネージャーで「ほかのデバイス > Android」に黄色い `！` が出る | メインメニューまたは待機中に **`d`** を押し、**方法 1**（一覧から選択 → `C:\echo-muserooms\usb_driver\android_winusb.inf` → `Android Bootloader Interface`）または **方法 2**（[Zadig](https://zadig.akeo.ie/) で `WinUSB`）を適用します。 |
+| `fastboot devices` が「認識されません」と出る | PowerShell の `PATH` 未設定です。`C:\echo-muserooms\platform-tools\fastboot.exe devices` のようにフルパスで実行するか、スクリプト内の **`[d]`** 診断を使ってください。 |
+| `FASTBOOT` 中なのに TWRP (`recovery`) 待ちになる | 電源と USB を両方抜いて画面を消し、「音量 ＋」ボタンだけを押しながら電源アダプターを挿して TWRP 画面にしてから USB 接続してください（未アンロックなら `q` で終了し Step 1 の `fastbrick.bat` を実行）。 |
+| 「Hey Muse」が反応しにくい | 日本語の「ミューゼ」ではなく、英語寄りに「**ヘイ・ミューズ**」と区切ってはっきり発音すると検知しやすくなります。 |
+
+## 参考リンク
+
+- [muserooms/android](https://github.com/muserooms/android) / [muserooms/echo（日本語 setup.md）](https://github.com/muserooms/echo/blob/main/docs/ja/setup.md)
+- [amazon-oss/releases: lineage-18.1-checkers-v0.9](https://github.com/amazon-oss/releases/releases/tag/lineage-18.1-checkers-v0.9)
+- [XDA: amonet-checkers（第1世代アンロック）](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-1st-gen-2019-checkers.4762900/)
+- [Muse SDK Tokens](https://gadgets.muse.ai/settings/sdk-tokens)
 
 ## 注意
 
 - 外部サイトから保存した生テキスト（`sources/`）は再配布防止のため `.gitignore` で除外しています。
-- 実機へのブートローダー解除・OS 書き換えは自己責任で行ってください。
+- 実機へのブートローダー解除・OS 書き換えは自己責任で行ってください。アンロック完了まで Fire OS を Wi-Fi につないで通常起動しないでください。
