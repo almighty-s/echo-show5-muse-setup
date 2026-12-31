@@ -340,7 +340,7 @@ function Get-NextActionHint {
             "fastboot" { return "Echo Show 5 を 3ボタン同時押しで FASTBOOT モードにし、データ通信対応 USB ケーブルで接続してください。" }
             "recovery" { return "Echo Show 5 を TWRP 画面にして、データ通信対応 USB ケーブルで接続してください。" }
             "sideload" { return "TWRP で「Advanced → ADB Sideload」を開始して USB 接続してください。" }
-            "device"   { return "LineageOS 起動後、USB デバッグを ON にしてデータ通信対応 USB ケーブルで接続してください。" }
+            "device"   { return "LineageOS 起動後、USB デバッグを ON にしてデータ通信対応 USB ケーブルで接続してください。（※ USB 接続音が鳴らない場合は「開発者向けオプション」の「ワイヤレスデバッグ」または「ネットワーク経由の ADB」から別ウィンドウで adb connect しても自動で進みます）" }
         }
     }
     return "期待しているモード（$ExpectedState）に切り替えて USB 接続してください。"
@@ -890,13 +890,46 @@ function Step-5-TokenAndPair {
     }
 
     Write-Host ""
+    Write-Info "ペアリング前の位置情報（Location）状態を確認中..."
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $locMode = (& adb shell "settings get secure location_mode" 2>&1 | ForEach-Object { "$_" }) -join ""
+        $locMode = $locMode.Trim()
+    } catch {
+        $locMode = ""
+    } finally {
+        $ErrorActionPreference = $prev
+    }
+    if ($locMode -eq "0") {
+        Write-Warn "Echo Show 5 の「位置情報」が OFF です（Android 11 では OFF だと Wi-Fi 一覧がスマホ側に返らず「その他」しか出ません）。"
+        if (Confirm-YesNo "ADB から位置情報を ON に切り替えますか？" $true) {
+            & adb shell "settings put secure location_mode 3"
+            Write-Ok "位置情報を ON にしました。"
+        }
+    } elseif ($locMode -match "^[123]$") {
+        Write-Ok "Echo Show 5 の位置情報は ON です (location_mode=$locMode)"
+    }
+
+    Write-Host ""
     Write-Host "  [スマホでのペアリング手順]" -ForegroundColor Yellow
     Write-Host "   1. Echo Show 画面で「次へ」→「受付を開始」（10分間 BLE 待機）"
     Write-Host "   2. スマホの Bluetooth を ON にし、Muse アプリの"
     Write-Host "      「設定 > デバイス > 開発者モード > Allow community devices」を ON"
-    Write-Host "   3. 「Add Device」から画面に出ている MuseGadget... を選んで Wi-Fi を確認"
-    Write-Host "   4. Echo Show 画面で設定用パスコード（4〜8桁）を設定 →「はじめる」"
-    Write-Host "   5. 呼びかけるときは英語寄りに「ヘイ・ミューズ」と区切ると反応しやすいです！"
+    Write-Host "   3. 「Add Device」から画面に出ている MuseGadget... を選択"
+    Write-Host "   4. 「Wi-Fi ネットワークを選択」画面が出ます:" -ForegroundColor Cyan
+    Write-Host "      ・【正常時】Echo Show 5 が接続中（またはスキャンで見つけた）"
+    Write-Host "        自宅の Wi-Fi の SSID（ネットワーク名）が一覧に表示されます。"
+    Write-Host "        すでにオンラインなので、そのまま選んで続行できます。"
+    Write-Host "      ・【異常時】「その他」しか出ない（SSID / パスワードが空欄）場合:"
+    Write-Host "        Echo Show 5 の「設定 > 位置情報」を一度 OFF → ON に切り替え、"
+    Write-Host "        もう一度やり直してください（改善しない場合は「その他」に自宅 Wi-Fi の"
+    Write-Host "        SSID とパスワードを手入力）。"
+    Write-Host "      ・※「プロキシ経由でAPIに接続できません」が出た場合は、"
+    Write-Host "        Wi-Fi 接続・日付/時刻・国コード JP を確認してください:"
+    Write-Host "        adb shell `"cmd wifi get-country-code; date; ping -c 2 api.muse.ai`""
+    Write-Host "   5. Echo Show 画面で設定用パスコード（4〜8桁）を設定 →「はじめる」"
+    Write-Host "   6. 呼びかけるときは英語寄りに「ヘイ・ミューズ」と区切ると反応しやすいです！"
     Pause-Enter "ペアリングが終わったら Enter を押してください"
 
     Save-Progress 5

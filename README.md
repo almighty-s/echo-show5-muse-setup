@@ -66,6 +66,8 @@ OS 切替（Windows / Mac / Linux）、進捗チェックリスト、ワンク�
 | デバイスマネージャーで「ほかのデバイス > Android」に黄色い `！` が出る | メインメニューまたは待機中に **`d`** を押し、**方法 1**（一覧から選択 → `C:\echo-muserooms\usb_driver\android_winusb.inf` → `Android Bootloader Interface`）または **方法 2**（[Zadig](https://zadig.akeo.ie/) で `WinUSB`）を適用します。 |
 | `fastboot devices` が「認識されません」と出る | PowerShell の `PATH` 未設定です。`C:\echo-muserooms\platform-tools\fastboot.exe devices` のようにフルパスで実行するか、スクリプト内の **`[d]`** 診断を使ってください。 |
 | `FASTBOOT` 中なのに TWRP (`recovery`) 待ちになる | 電源と USB を両方抜いて画面を消し、「音量 ＋」ボタンだけを押しながら電源アダプターを挿して TWRP 画面にしてから USB 接続してください（未アンロックなら `q` で終了し Step 1 の `fastbrick.bat` を実行）。 |
+| LineageOS 起動後に USB 接続音が鳴らず `未接続` になる | 「開発者向けオプション」の **ワイヤレスデバッグ**（または LineageOS の **ネットワーク経由の ADB**）を ON にして、同じ Wi-Fi 上の PowerShell から `adb connect <IP:ポート>` を実行してください。 |
+| ペアリング時、スマホ側の Wi-Fi 一覧に「その他」しか出ない／「プロキシ経由でAPIに接続できません」と出る | **正常時は自宅 Wi-Fi の SSID 一覧が表示**され、そのまま選択して続行できます。「その他」しか出ない場合は、Echo Show 5 の **「設定 > 位置情報」を一度 OFF → ON** に切り替えてやり直してください（`setup-muserooms.ps1` の Step 5 でも自動確認します）。あわせて `adb shell "cmd wifi get-country-code; date; ping -c 2 api.muse.ai"` で国コード `JP`・日時・疎通を確認できます。 |
 | 「Hey Muse」が反応しにくい | 日本語の「ミューゼ」ではなく、英語寄りに「**ヘイ・ミューズ**」と区切ってはっきり発音すると検知しやすくなります。 |
 
 ## 参考リンク
