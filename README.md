@@ -1,6 +1,18 @@
-# Echo Show 5（第1世代 / H23K37 / checkers）MuseRooms セットアップ・バックアップ
+# Echo Show 5（第1世代・第2世代）MuseRooms セットアップ・バックアップ
 
-Amazon Echo Show 5（第1世代・`H23K37` / `checkers`）に **LineageOS 18.1（v0.9）** と [muserooms/android](https://github.com/muserooms/android)（MuseRooms）を導入するための **Windows 11 自動化スクリプト**、**HTML 手順書**、および **`imozuru` 調査記録** のバックアップです。
+Amazon Echo Show 5（**第1世代 `H23K37` / `checkers`**・**第2世代 `C76N8S` / `cronos`**）に **LineageOS 18.1** と [muserooms/android](https://github.com/muserooms/android)（MuseRooms）を導入するための **Windows 11 自動化スクリプト**、**HTML 手順書**、および **`imozuru` 調査記録** のバックアップです。
+
+## 対応機種と差分
+
+| 項目 | 第1世代（2019） | 第2世代（2021） |
+| --- | --- | --- |
+| モデル番号 / コードネーム | `H23K37` / `checkers` | `C76N8S` / `cronos` |
+| アンロックツール | `amonet-checkers`（[XDA](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-1st-gen-2019-checkers.4762900/)） | `amonet-cronos` v2.0.1以降（[XDA](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-2nd-gen-2021-cronos.4772596/)） |
+| LineageOS 18.1 | `v0.9`（SHA-256: `7ec3016e...`） | `v0.6`（SHA-256: `45f5464c...`） |
+| ミュートボタン定義 | `gating.kl`（`key 116 WAKEUP`） | `gpio-privacy-button.kl`（`key 116 WAKEUP`） |
+| MuseRooms APK / Step 3〜6 | 共通 | 共通 |
+
+※ `setup-muserooms.ps1` 起動時に `[1] 第1世代` / `[2] 第2世代` を選択でき（`-Gen 1` / `-Gen 2` 引数にも対応）、選択内容は `progress.json` に保存されます。Step 2 では TWRP の `device:<codename>` を照合し、別機種 ROM の誤書き込みを防ぎます。
 
 ## スクリーンショット
 

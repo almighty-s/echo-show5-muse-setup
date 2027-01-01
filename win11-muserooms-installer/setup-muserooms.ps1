@@ -1,15 +1,18 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    Echo Show 5 (1st gen / H23K37 / checkers) -> LineageOS 18.1 + MuseRooms Setup Wizard (Windows 11)
+    Echo Show 5 (1st gen H23K37/checkers & 2nd gen C76N8S/cronos) -> LineageOS 18.1 + MuseRooms Setup Wizard (Windows 11)
 .DESCRIPTION
     Checks/installs missing tools (winget: Python, Git, Platform-Tools), guides the physical/XDA unlock step,
-    downloads & verifies LineageOS 18.1 v0.9 (checkers), applies JP Wi-Fi country code & gating.kl,
-    downloads & verifies latest MuseRooms signed APK, registers SDK token, and optionally sets up Kiosk mode.
+    downloads & verifies LineageOS 18.1 (checkers v0.9 / cronos v0.6), applies JP Wi-Fi country code & keylayout
+    (gating.kl for 1st gen, gpio-privacy-button.kl for 2nd gen), downloads & verifies latest MuseRooms signed APK,
+    registers SDK token, and optionally sets up Kiosk mode.
 #>
 
 param(
     [int]$StartStep = -1,
+    [ValidateSet("", "1", "2")]
+    [string]$Gen = "",
     [string]$WorkDir = "C:\echo-muserooms"
 )
 
@@ -27,14 +30,44 @@ $ExtractDir  = Join-Path $WorkDir "extracted"
 $StateFile   = Join-Path $WorkDir "progress.json"
 $LogFile     = Join-Path $WorkDir "setup.log"
 
-$LineageUrl    = "https://github.com/amazon-oss/releases/releases/download/lineage-18.1-checkers-v0.9/lineage-18.1-20261101-UNOFFICIAL-checkers.zip"
-$LineageZip    = "lineage-18.1-20261101-UNOFFICIAL-checkers.zip"
-$LineageSha256 = "7ec3016e2c848cade7fc62a998e0bc89f4b2f49733ce892c8c0087ddcd5c88cd"
-$XdaUnlockUrl  = "https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-1st-gen-2019-checkers.4762900/"
-$MuseTokenUrl  = "https://gadgets.muse.ai/settings/sdk-tokens"
-$SetTokenUrl   = "https://raw.githubusercontent.com/muserooms/echo/main/scripts/set-sdk-token.ps1"
-$KioskUrl      = "https://github.com/muserooms/echo/releases/latest/download/setup-kiosk.ps1"
-$GoogleUsbUrl  = "https://developer.android.com/studio/run/win-usb"
+$DeviceConfigs = @{
+    "1" = [pscustomobject]@{
+        Gen            = "1"
+        Label          = "第1世代 (2019)"
+        Model          = "H23K37"
+        Codename       = "checkers"
+        AmonetPattern  = "*amonet*checkers*.zip"
+        AmonetLabel    = "amonet-checkers"
+        AmonetNote     = "最新の checkers 用 amonet ZIP（例: v2.0.2）をダウンロードしてください。"
+        XdaUnlockUrl   = "https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-1st-gen-2019-checkers.4762900/"
+        LineageVersion = "v0.9"
+        LineageZip     = "lineage-18.1-20261101-UNOFFICIAL-checkers.zip"
+        LineageUrl     = "https://github.com/amazon-oss/releases/releases/download/lineage-18.1-checkers-v0.9/lineage-18.1-20261101-UNOFFICIAL-checkers.zip"
+        LineageSha256  = "7ec3016e2c848cade7fc62a998e0bc89f4b2f49733ce892c8c0087ddcd5c88cd"
+        KeylayoutFile  = "gating.kl"
+    }
+    "2" = [pscustomobject]@{
+        Gen            = "2"
+        Label          = "第2世代 (2021)"
+        Model          = "C76N8S"
+        Codename       = "cronos"
+        AmonetPattern  = "*amonet*cronos*.zip"
+        AmonetLabel    = "amonet-cronos"
+        AmonetNote     = "v2.0.1 以降の cronos 用 amonet ZIP を使用してください（旧版はアンロック未完了になる恐れがあります）。"
+        XdaUnlockUrl   = "https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-2nd-gen-2021-cronos.4772596/"
+        LineageVersion = "v0.6"
+        LineageZip     = "lineage-18.1-20261101-UNOFFICIAL-cronos.zip"
+        LineageUrl     = "https://github.com/amazon-oss/releases/releases/download/lineage-18.1-cronos-v0.6/lineage-18.1-20261101-UNOFFICIAL-cronos.zip"
+        LineageSha256  = "45f5464ca6ec8b518a66d916de87d8865b73f03c77a487d21155cadcdfe9fa22"
+        KeylayoutFile  = "gpio-privacy-button.kl"
+    }
+}
+
+$DevCfg       = $DeviceConfigs["1"]
+$MuseTokenUrl = "https://gadgets.muse.ai/settings/sdk-tokens"
+$SetTokenUrl  = "https://raw.githubusercontent.com/muserooms/echo/main/scripts/set-sdk-token.ps1"
+$KioskUrl     = "https://github.com/muserooms/echo/releases/latest/download/setup-kiosk.ps1"
+$GoogleUsbUrl = "https://developer.android.com/studio/run/win-usb"
 
 New-Item -ItemType Directory -Force -Path $WorkDir, $DownloadDir, $ExtractDir | Out-Null
 
@@ -151,6 +184,7 @@ function Ensure-AdbAvailable {
 function Save-Progress {
     param([int]$StepDone)
     $obj = @{
+        generation        = $DevCfg.Gen
         lastCompletedStep = $StepDone
         updatedAt         = (Get-Date -Format "o")
     }
@@ -167,6 +201,18 @@ function Load-Progress {
         }
     }
     return -1
+}
+
+function Load-SavedGeneration {
+    if (Test-Path $StateFile) {
+        try {
+            $obj = Get-Content -Path $StateFile -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($obj.PSObject.Properties["generation"] -and ($obj.generation -eq "1" -or $obj.generation -eq "2")) {
+                return [string]$obj.generation
+            }
+        } catch {}
+    }
+    return ""
 }
 
 function Ensure-WingetPackage {
@@ -592,9 +638,9 @@ function Step-0-Environment {
 }
 
 function Step-1-UnlockCheck {
-    Write-Banner "Step 1: 本体確認・OTA遮断・ブートローダー解除 (amonet-checkers)"
+    Write-Banner "Step 1: 本体確認・OTA遮断・ブートローダー解除 ($($DevCfg.AmonetLabel))"
     Write-Host "  [重要チェック]" -ForegroundColor Yellow
-    Write-Host "   1. 本体底面の型番が H23K37 (第1世代 / checkers) であること"
+    Write-Host "   1. 本体底面の型番が $($DevCfg.Model) ($($DevCfg.Label) / $($DevCfg.Codename)) であること"
     Write-Host "   2. アンロック完了まで Fire OS を Wi-Fi につないで通常起動しないこと"
     Write-Host "   3. データ通信対応 Micro-USB ケーブルを使うこと"
     Write-Host "   4. 電源アダプターを挿したまま作業すること"
@@ -608,26 +654,26 @@ function Step-1-UnlockCheck {
     if (Confirm-YesNo "すでにブートローダー解除済みで、TWRP が開ける状態ですか？" $false) {
         Write-Info "アンロック実行をスキップして TWRP 接続確認へ進みます。"
     } else {
-        # Search for amonet-checkers zip
+        # Search for amonet zip
         $userDownloads = Join-Path $env:USERPROFILE "Downloads"
         $candidates = @()
         foreach ($d in @($DownloadDir, $userDownloads)) {
             if (Test-Path $d) {
-                $candidates += Get-ChildItem -Path $d -Filter "*amonet*checkers*.zip" -ErrorAction SilentlyContinue
+                $candidates += Get-ChildItem -Path $d -Filter $DevCfg.AmonetPattern -ErrorAction SilentlyContinue
             }
         }
 
         if ($candidates.Count -eq 0) {
-            Write-Warn "amonet-checkers*.zip がまだ見つかりません。"
-            Write-Info "XDA Forums（要無料アカウント）から最新の checkers 用 amonet ZIP をダウンロードしてください。"
-            if (Confirm-YesNo "ブラウザで XDA の amonet-checkers スレッドを開きますか？" $true) {
-                Start-Process $XdaUnlockUrl
+            Write-Warn "$($DevCfg.AmonetPattern) がまだ見つかりません。"
+            Write-Info "XDA Forums（要無料アカウント）から $($DevCfg.AmonetNote)"
+            if (Confirm-YesNo "ブラウザで XDA の $($DevCfg.AmonetLabel) スレッドを開きますか？" $true) {
+                Start-Process $DevCfg.XdaUnlockUrl
             }
             Write-Info "ダウンロードした ZIP を $DownloadDir （または Downloads）に置いてください。"
             Pause-Enter "配置できたら Enter を押してください"
             foreach ($d in @($DownloadDir, $userDownloads)) {
                 if (Test-Path $d) {
-                    $candidates += Get-ChildItem -Path $d -Filter "*amonet*checkers*.zip" -ErrorAction SilentlyContinue
+                    $candidates += Get-ChildItem -Path $d -Filter $DevCfg.AmonetPattern -ErrorAction SilentlyContinue
                 }
             }
         }
@@ -635,7 +681,7 @@ function Step-1-UnlockCheck {
         if ($candidates.Count -gt 0) {
             $zip = $candidates | Sort-Object LastWriteTime -Descending | Select-Object -First 1
             Write-Ok "検出: $($zip.FullName)"
-            $target = Join-Path $ExtractDir "amonet-checkers"
+            $target = Join-Path $ExtractDir $DevCfg.AmonetLabel
             if (Confirm-YesNo "この ZIP を $target に展開して確認しますか？" $true) {
                 if (Test-Path $target) { Remove-Item -Recurse -Force $target }
                 Expand-Archive -Path $zip.FullName -DestinationPath $target -Force
@@ -685,28 +731,34 @@ function Step-1-UnlockCheck {
 }
 
 function Step-2-LineageOS {
-    Write-Banner "Step 2: LineageOS 18.1 (第1世代 checkers v0.9) のダウンロードと書き込み"
+    $lZip = $DevCfg.LineageZip
+    $lUrl = $DevCfg.LineageUrl
+    $lSha = $DevCfg.LineageSha256
+    $lVer = $DevCfg.LineageVersion
+    $kl   = $DevCfg.KeylayoutFile
 
-    $zipPath = Join-Path $DownloadDir $LineageZip
+    Write-Banner "Step 2: LineageOS 18.1 ($($DevCfg.Label) $($DevCfg.Codename) $lVer) のダウンロードと書き込み"
+
+    $zipPath = Join-Path $DownloadDir $lZip
     $needDownload = $true
 
     if (Test-Path $zipPath) {
         $existingHash = Get-Sha256Lower $zipPath
-        if ($existingHash -eq $LineageSha256) {
-            Write-Ok "検証済みの $LineageZip が既に存在します ($existingHash)"
+        if ($existingHash -eq $lSha) {
+            Write-Ok "検証済みの $lZip が既に存在します ($existingHash)"
             $needDownload = $false
         } else {
-            Write-Warn "既存の $LineageZip の SHA-256 が一致しません。再ダウンロードします。"
+            Write-Warn "既存の $lZip の SHA-256 が一致しません。再ダウンロードします。"
             Remove-Item -Force $zipPath
         }
     }
 
     if ($needDownload) {
-        Download-File -Url $LineageUrl -OutFile $zipPath
+        Download-File -Url $lUrl -OutFile $zipPath
         $actualHash = Get-Sha256Lower $zipPath
-        Write-Info "期待値: $LineageSha256"
+        Write-Info "期待値: $lSha"
         Write-Info "計算値: $actualHash"
-        if ($actualHash -ne $LineageSha256) {
+        if ($actualHash -ne $lSha) {
             throw "SHA-256 が一致しません！ファイルが破損している可能性があります: $zipPath"
         }
         Write-Ok "SHA-256 検証 OK!"
@@ -714,7 +766,7 @@ function Step-2-LineageOS {
 
     Write-Host ""
     Write-Warn "ここから Echo Show 5 内の Fire OS とデータはすべて消去されます。"
-    if (-not (Confirm-ExactWord "LineageOS 18.1 (checkers v0.9) を書き込みますか？" "YES")) {
+    if (-not (Confirm-ExactWord "LineageOS 18.1 ($($DevCfg.Codename) $lVer) を書き込みますか？" "YES")) {
         Write-Info "Step 2 の書き込みを中断しました。"
         exit 0
     }
@@ -726,7 +778,16 @@ function Step-2-LineageOS {
     $mode = Read-Host "  >> 選択 [1/2] (既定: 1)"
     if ([string]::IsNullOrWhiteSpace($mode)) { $mode = "1" }
 
-    $null = Wait-ForAdbState -ExpectedState "recovery" -Instruction "TWRP (recovery) 状態の Echo Show 5 を確認中..."
+    $recLine = Wait-ForAdbState -ExpectedState "recovery" -Instruction "TWRP (recovery) 状態の Echo Show 5 ($($DevCfg.Codename)) を確認中..."
+
+    # Safety guard: ensure connected TWRP matches selected generation
+    if ($recLine -and ($recLine -match "device:(\S+)")) {
+        $detected = $Matches[1]
+        if ($detected -ne $DevCfg.Codename) {
+            throw "接続中の端末は '$detected' ですが、選択されている世代は '$($DevCfg.Codename)' ($($DevCfg.Label)) です！別機種 ROM の誤書き込みを防ぐため停止しました。"
+        }
+        Write-Ok "機種コード一致確認 OK: device:$detected"
+    }
 
     if ($mode -eq "1") {
         Write-Info "1/5 Data フォーマットとワイプを実行中..."
@@ -741,7 +802,7 @@ function Step-2-LineageOS {
         Write-Info "3/5 転送後の SHA-256 を検証中..."
         $devHashOut = (& adb shell "sha256sum /sdcard/update.zip" | Out-String).Trim()
         Write-Info "端末側: $devHashOut"
-        if ($devHashOut -notlike "$LineageSha256*") {
+        if ($devHashOut -notlike "$lSha*") {
             throw "端末上の ZIP の SHA-256 が一致しません！"
         }
         Write-Ok "端末上の SHA-256 一致 OK!"
@@ -761,21 +822,21 @@ function Step-2-LineageOS {
         Write-Info "adb sideload を実行中（数分かかります・ケーブル抜去厳禁）..."
         & adb sideload $zipPath
         Write-Info "TWRP 画面にエラーが出ていないことを確認してください。"
-        if (Confirm-YesNo "JP 国コードと gating.kl を書き込むため、TWRP のままにしますか？" $true) {
+        if (Confirm-YesNo "JP 国コードと $kl を書き込むため、TWRP のままにしますか？" $true) {
             $null = Wait-ForAdbState -ExpectedState "recovery" -Instruction "TWRP のメイン画面に戻り、recovery 認識を待っています..."
         }
     }
 
-    # Optional recommended: JP Wi-Fi country code + 1st gen gating.kl
+    # Optional recommended: JP Wi-Fi country code + generation-specific keylayout
     Write-Host ""
-    if (Confirm-YesNo "再起動前に Wi-Fi 国コード JP 固定と第1世代用 gating.kl を書き込みますか？（推奨）" $true) {
+    if (Confirm-YesNo "再起動前に Wi-Fi 国コード JP 固定と $($DevCfg.Label) 用 $kl を書き込みますか？（推奨）" $true) {
         Write-Info "system をマウントして設定を反映中..."
         & adb shell "mkdir -p /tmp/sysmnt; umount /system_root 2>/dev/null; umount /system 2>/dev/null; mount -t ext4 -o rw /dev/block/by-name/system /tmp/sysmnt"
         & adb shell "grep -q ^ro.boot.wificountrycode= /tmp/sysmnt/system/vendor/build.prop || (echo >> /tmp/sysmnt/system/vendor/build.prop && echo ro.boot.wificountrycode=JP >> /tmp/sysmnt/system/vendor/build.prop)"
-        & adb shell "echo key 116 WAKEUP > /tmp/sysmnt/system/usr/keylayout/gating.kl && chown 0:0 /tmp/sysmnt/system/usr/keylayout/gating.kl && chmod 0644 /tmp/sysmnt/system/usr/keylayout/gating.kl && chcon u:object_r:system_file:s0 /tmp/sysmnt/system/usr/keylayout/gating.kl"
+        & adb shell "echo key 116 WAKEUP > /tmp/sysmnt/system/usr/keylayout/$kl && chown 0:0 /tmp/sysmnt/system/usr/keylayout/$kl && chmod 0644 /tmp/sysmnt/system/usr/keylayout/$kl && chcon u:object_r:system_file:s0 /tmp/sysmnt/system/usr/keylayout/$kl"
         Write-Info "反映確認:"
-        & adb shell "grep ^ro.boot.wificountrycode= /tmp/sysmnt/system/vendor/build.prop && ls -laZ /tmp/sysmnt/system/usr/keylayout/gating.kl && sync && umount /tmp/sysmnt"
-        Write-Ok "JP 国コード固定 & gating.kl の反映完了"
+        & adb shell "grep ^ro.boot.wificountrycode= /tmp/sysmnt/system/vendor/build.prop && ls -laZ /tmp/sysmnt/system/usr/keylayout/$kl && sync && umount /tmp/sysmnt"
+        Write-Ok "JP 国コード固定 & $kl の反映完了"
     }
 
     if (Confirm-YesNo "Echo Show 5 を再起動して LineageOS 18.1 を起動しますか？" $true) {
@@ -969,11 +1030,27 @@ function Step-6-Kiosk {
 
 Clear-Host
 Write-Host "==================================================================" -ForegroundColor DarkCyan
-Write-Host "  Echo Show 5 (第1世代 / H23K37 / checkers)" -ForegroundColor White
+Write-Host "  Echo Show 5 (第1世代 H23K37 / 第2世代 C76N8S)" -ForegroundColor White
 Write-Host "  LineageOS 18.1 + MuseRooms 自動構築ウィザード (Windows 11)" -ForegroundColor White
 Write-Host "==================================================================" -ForegroundColor DarkCyan
 Write-Host "  作業フォルダ: $WorkDir"
 Write-Host "  ログファイル: $LogFile"
+
+$savedGen = Load-SavedGeneration
+if (-not $Gen) {
+    $defGen = if ($savedGen) { $savedGen } else { "1" }
+    Write-Host ""
+    Write-Host "  対象の Echo Show 5 の世代を選んでください（本体底面で確認）:" -ForegroundColor Cyan
+    Write-Host "   [1] 第1世代 (2019) — モデル H23K37 / checkers (LineageOS v0.9)"
+    Write-Host "   [2] 第2世代 (2021) — モデル C76N8S / cronos   (LineageOS v0.6)"
+    $gPick = Read-Host "  >> 世代番号 [既定: $defGen]"
+    if ([string]::IsNullOrWhiteSpace($gPick)) { $Gen = $defGen } else { $Gen = $gPick.Trim() }
+    if ($Gen -ne "1" -and $Gen -ne "2") {
+        throw "世代は 1 または 2 を選んでください: $Gen"
+    }
+}
+$DevCfg = $DeviceConfigs[$Gen]
+Write-Ok "選択中の機種: $($DevCfg.Label) / $($DevCfg.Model) / $($DevCfg.Codename)"
 
 $lastDone = Load-Progress
 if ($StartStep -lt 0) {
@@ -981,8 +1058,8 @@ if ($StartStep -lt 0) {
     Write-Host ""
     Write-Host "  実行する開始ステップを選んでください:" -ForegroundColor Cyan
     Write-Host "   [0] PC 環境チェック & 自動構築 (winget: Python / Git / adb)"
-    Write-Host "   [1] 本体確認 & ブートローダー解除 (amonet-checkers / TWRP)"
-    Write-Host "   [2] LineageOS 18.1 v0.9 自動DL・検証・書き込み + JP固定/gating.kl"
+    Write-Host "   [1] 本体確認 & ブートローダー解除 ($($DevCfg.AmonetLabel) / TWRP)"
+    Write-Host "   [2] LineageOS 18.1 $($DevCfg.LineageVersion) 自動DL・検証・書き込み + JP固定/$($DevCfg.KeylayoutFile)"
     Write-Host "   [3] LineageOS 初期設定 & USB デバッグ確認"
     Write-Host "   [4] MuseRooms 最新 APK 自動DL・検証・インストール"
     Write-Host "   [5] SDK トークン登録 & Muse ペアリング案内"
