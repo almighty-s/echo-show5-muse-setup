@@ -18,7 +18,7 @@ Amazon Echo Show 5（**第1世代 `H23K37` / `checkers`**・**第2世代 `C76N8S
 
 ### Windows 11 セットアップウィザード（`setup-muserooms.ps1`）
 
-メインメニュー、USB 接続モードの自動判定（`FASTBOOT` → `recovery` 切り替え案内）、および安全に中断できる確認プロンプトの表示イメージです。
+世代選択（第1世代 `H23K37` / 第2世代 `C76N8S`）、メインメニュー、USB 接続モードの自動判定、機種コード一致ガード、および安全に中断できる確認プロンプトの表示イメージです。
 
 ![Windows 11 セットアップウィザードの表示イメージ](docs/images/wizard-menu.png)
 
